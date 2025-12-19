@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>အပင်စိုက်ဂိမ်း - TZ5601</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+        body { font-family: 'Pyidaungsu', sans-serif; background: #87CEEB; margin: 0; overflow: hidden; }
+        .ground { background: #5d4037; height: 150px; width: 100%; position: absolute; bottom: 0; }
+        .btn-action { transition: transform 0.1s; }
+        .btn-action:active { transform: scale(0.9); }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Top Bar -->
+    <div class="p-4 flex justify-between items-center z-10">
+        <div class="bg-white/80 p-3 rounded-2xl shadow-lg font-bold">
+            💰 လက်ကျန်: <span id="balance">0</span> Ks
+        </div>
+        <button onclick="copyLink()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md">
+            🔗 Link ကူးမည်
+        </button>
+    </div>
+
+    <!-- Game Area -->
+    <div class="flex-grow flex items-end justify-center pb-32 relative">
+        <div id="plant-container" class="z-10 transition-all duration-500">
+            🌱 <!-- စတင်ချိန် ပဲစေ့ပုံစံ -->
+        </div>
+        <div class="ground"></div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="bg-white rounded-t-[40px] p-6 shadow-2xl z-20 space-y-4">
+        <div class="flex gap-4">
+            <button onclick="waterPlant()" class="btn-action flex-1 bg-blue-500 text-white p-4 rounded-2xl font-bold flex flex-col items-center">
+                <span>💧</span> ရေလောင်းမည်
+            </button>
+            <button onclick="showWithdraw()" class="btn-action flex-1 bg-green-600 text-white p-4 rounded-2xl font-bold flex flex-col items-center">
+                <span>💸</span> ငွေထုတ်မည်
+            </button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-6">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8">
+            <h2 class="text-xl font-black mb-4 text-center">ငွေထုတ်ယူရန်</h2>
+            <p class="text-sm text-gray-500 mb-4">အနည်းဆုံး ၁,၀၀၀ ကျပ် ရှိရပါမည်။</p>
+            <input id="pay-phone" type="tel" placeholder="KPay/Wave ဖုန်းနံပါတ်" class="w-full p-4 bg-gray-100 rounded-xl mb-4 outline-none border-2 focus:border-blue-500">
+            <div class="flex gap-2">
+                <button onclick="hideWithdraw()" class="flex-1 bg-gray-200 py-4 rounded-xl font-bold">ပယ်ဖျက်</button>
+                <button onclick="processWithdraw()" class="flex-1 bg-blue-600 text-white py-4 rounded-xl font-bold">ပို့မည်</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balance = 0;
+        let growth = 0;
+
+        function waterPlant() {
+            growth += 10;
+            const plant = document.getElementById('plant-container');
+            if (growth < 50) {
+                plant.innerHTML = "🌱";
+                plant.style.fontSize = (20 + growth) + "px";
+            } else if (growth < 100) {
+                plant.innerHTML = "🌿";
+                plant.style.fontSize = (30 + growth/2) + "px";
+            } else {
+                plant.innerHTML = "🌳";
+                alert("အပင်ကြီးထွားသွားပါပြီ။ Ks 1000 ရရှိပါသည်!");
+                balance += 1000;
+                growth = 0;
+                document.getElementById('balance').innerText = balance;
+                plant.innerHTML = "🌱";
+                plant.style.fontSize = "20px";
+            }
+        }
+
+        function showWithdraw() { document.getElementById('modal').classList.remove('hidden'); }
+        function hideWithdraw() { document.getElementById('modal').classList.add('hidden'); }
+
+        function processWithdraw() {
+            const phone = document.getElementById('pay-phone').value;
+            if (balance < 1000) return alert("လက်ကျန်ငွေ မလုံလောက်ပါ။");
+            if (!phone) return alert("ဖုန်းနံပါတ် ထည့်ပါ။");
+
+            const msg = `[ငွေထုတ်ရန်]\nပမာဏ: ${balance} Ks\nဖုန်း: ${phone}`;
+            const url = `https://t.me/TZ5601?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_top');
+            
+            balance = 0;
+            document.getElementById('balance').innerText = balance;
+            hideWithdraw();
+        }
+
+        function copyLink() {
+            const el = document.createElement('textarea');
+            el.value = window.location.href;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("Link ကို Copy ကူးလိုက်ပါပြီ။");
+        }
+    </script>
+</body>
+</html>
+
